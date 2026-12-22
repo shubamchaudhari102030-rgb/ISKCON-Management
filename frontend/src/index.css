@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-950: #112A1F;
+  --color-forest-900: #1B4332;
+  --color-forest-800: #23533F;
+  --color-forest-700: #2D6A4F;
+  --color-forest-100: #E8F1EC;
+  --color-forest-50: #F2F7F4;
+
+  --color-sage-700: #3F5E56;
+  --color-sage-600: #52796F;
+  --color-sage-500: #6B9085;
+  --color-sage-100: #EBF2F0;
+
+  --color-gold-600: #B89322;
+  --color-gold-500: #D4AF37;
+  --color-gold-400: #E3C45B;
+  --color-gold-100: #FAF3DC;
+  --color-gold-50: #FDFBF2;
+
+  --color-surface: #F8FAF8;
+  --color-card: #FFFFFF;
+  --color-ink: #1F2937;
+  --color-muted: #6B7280;
+  --color-border: #E5EAE6;
+
+  --color-danger: #DC2626;
+  --color-danger-bg: #FEF2F2;
+  --color-success: #16A34A;
+  --color-success-bg: #F0FDF4;
+
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest-900);
+    outline-offset: 2px;
+  }
+}
+
+.card-elevated {
+  background-color: #ffffff;
+  border: 1px solid #e5eae6;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(27, 67, 50, 0.04), 0 6px 20px rgba(27, 67, 50, 0.03);
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #edf2ee 25%, #f5f8f6 50%, #edf2ee 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
