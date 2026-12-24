@@ -4,6 +4,9 @@
   "description": "ISKCON VOICE Backend API (Node.js, Express, MongoDB, Mongoose, JWT, Google OAuth, Private Storage)",
   "type": "module",
   "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "node --watch-path=config --watch-path=controllers --watch-path=middleware --watch-path=models --watch-path=routes --watch-path=services --watch-path=utils --watch-path=app.js --watch-path=server.js server.js",
     "start": "node server.js",

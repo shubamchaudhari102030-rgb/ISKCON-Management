@@ -342,3 +342,21 @@ export interface DepartmentAssignedReport {
   updatedAt: string;
   resolvedAt: string | null;
 }
+
+export type NotificationType =
+  | 'report_status'
+  | 'report_remark'
+  | 'suggestion_status'
+  | 'announcement'
+  | 'system';
+
+export interface AppNotification {
+  id: string;
+  user: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  link: string;
+  isRead: boolean;
+  createdAt: string;
+}

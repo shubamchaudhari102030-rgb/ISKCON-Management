@@ -90,7 +90,7 @@ export async function downloadPrivateAttachment(req, res) {
   res.setHeader('Content-Type', attachment.fileType);
   res.setHeader(
     'Content-Disposition',
-    `inline; filename="${attachment.fileName.replace(/"/g, '')}"`
+    `inline; filename="${attachment.fileName.replace(/["\r\n]/g, '')}"`
   );
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'private, no-store');

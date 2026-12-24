@@ -10,6 +10,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { NotificationBell } from '@/components/common/NotificationBell';
 import { useAuth } from '@/contexts/AuthContext';
 import { getInitials } from '@/utils/format';
 
@@ -114,9 +115,11 @@ export function Navbar() {
           ) : null}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           {user ? (
-            <div className="relative">
+            <>
+              <NotificationBell />
+              <div className="relative">
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
@@ -202,7 +205,8 @@ export function Navbar() {
                   </div>
                 </>
               ) : null}
-            </div>
+              </div>
+            </>
           ) : (
             <div className="flex items-center gap-2">
               <Link
@@ -222,15 +226,18 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileOpen}
-          className="inline-flex items-center justify-center rounded-lg border border-[#E5EAE6] p-2 text-[#1B4332] transition hover:bg-[#F2F7F4] md:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {user ? <NotificationBell /> : null}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            className="inline-flex items-center justify-center rounded-lg border border-[#E5EAE6] p-2 text-[#1B4332] transition hover:bg-[#F2F7F4]"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen ? (

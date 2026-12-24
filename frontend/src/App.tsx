@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { PageLoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { AdminRoute } from '@/routes/AdminRoute';
@@ -76,8 +77,9 @@ const AdminSettings = lazy(() =>
 
 export function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
         <Suspense fallback={<PageLoadingSkeleton />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -217,6 +219,7 @@ export function App() {
         <Toaster position="top-right" richColors toastOptions={{ className: 'font-sans' }} />
       </BrowserRouter>
     </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

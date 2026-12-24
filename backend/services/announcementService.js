@@ -2,6 +2,7 @@ import { Announcement } from '../models/Announcement.js';
 import { Department } from '../models/Department.js';
 import { ApiError } from '../utils/ApiError.js';
 import { recordActivityLog } from './activityLogService.js';
+import { notifyActiveUsersAnnouncement } from './notificationService.js';
 
 export async function listPublishedAnnouncements() {
   const rows = await Announcement.find({ isPublished: true })
@@ -48,6 +49,10 @@ export async function createAnnouncement(adminUser, payload) {
     action: isPublished ? 'Announcement Created & Published' : 'Announcement Draft Created',
     newValue: created.category,
   });
+
+  if (isPublished) {
+    await notifyActiveUsersAnnouncement(created);
+  }
 
   const populated = await Announcement.findById(created._id)
     .populate('department', 'name')
@@ -106,6 +111,10 @@ export async function updateAnnouncement(id, adminUser, updates) {
     oldValue: String(prevPublished),
     newValue: String(doc.isPublished),
   });
+
+  if (doc.isPublished && !prevPublished) {
+    await notifyActiveUsersAnnouncement(doc);
+  }
 
   const populated = await Announcement.findById(doc._id)
     .populate('department', 'name')

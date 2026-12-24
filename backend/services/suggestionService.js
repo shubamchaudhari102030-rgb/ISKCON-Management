@@ -4,6 +4,7 @@ import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateUniqueSuggestionId } from '../utils/reportIdGenerator.js';
 import { recordActivityLog, recordActivityLogs } from './activityLogService.js';
+import { createUserNotification } from './notificationService.js';
 
 function sanitizeSuggestionForUser(json) {
   const clone = { ...json };
@@ -221,6 +222,31 @@ export async function updateSuggestionWithAudit(suggestionObjectId, adminUser, u
   await suggestion.save();
 
   await recordActivityLogs(logEntries);
+
+  const sugStatusChanged = logEntries.find(
+    (e) => e.action === 'Suggestion Status Changed'
+  );
+  const sugResponseChanged = logEntries.find(
+    (e) => e.action === 'Suggestion Response Updated'
+  );
+
+  if (sugStatusChanged) {
+    await createUserNotification({
+      userId: suggestion.user,
+      type: 'suggestion_status',
+      title: `Suggestion ${suggestion.suggestionId}: ${suggestion.status}`,
+      message: `Your suggestion "${suggestion.title}" is now marked as ${suggestion.status}.`,
+      link: '/my-reports?tab=suggestions',
+    });
+  } else if (sugResponseChanged && suggestion.adminResponse) {
+    await createUserNotification({
+      userId: suggestion.user,
+      type: 'suggestion_status',
+      title: `Response on suggestion ${suggestion.suggestionId}`,
+      message: suggestion.adminResponse.slice(0, 180),
+      link: '/my-reports?tab=suggestions',
+    });
+  }
 
   const refreshed = await Suggestion.findById(suggestion._id)
     .populate('department', 'name isActive')

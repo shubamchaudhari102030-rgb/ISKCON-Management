@@ -17,9 +17,12 @@ async function startServer() {
   await seedDefaults();
 
   const app = createApp();
-  const server = app.listen(env.port, () => {
+  const server = app.listen(env.port, '0.0.0.0', () => {
     console.log(
-      `[ISKCON VOICE Backend] Running on http://localhost:${env.port} (${env.nodeEnv})`
+      `[ISKCON VOICE Backend] Running on port ${env.port} (${env.nodeEnv})`
+    );
+    console.log(
+      `[ISKCON VOICE Backend] Allowed CORS origins: ${env.allowedOrigins.join(', ')}`
     );
   });
 

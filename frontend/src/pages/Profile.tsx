@@ -14,7 +14,8 @@ type ProfileNameValues = z.infer<typeof profileUpdateSchema>;
 type PasswordChangeValues = z.infer<typeof passwordChangeSchema>;
 
 export function Profile() {
-  const { user, isAdmin, updateProfileName, updatePassword, signOut } = useAuth();
+  const { user, isAdmin, isSuperAdmin, updateProfileName, updatePassword, signOut } =
+    useAuth();
   const navigate = useNavigate();
 
   const [savingName, setSavingName] = useState(false);
@@ -83,7 +84,11 @@ export function Profile() {
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F1EC] px-2.5 py-0.5 text-xs font-semibold text-[#1B4332]">
                     <Shield className="h-3 w-3" aria-hidden="true" />
-                    {isAdmin ? 'Admin / Owner' : 'Normal User'}
+                    {isSuperAdmin
+                      ? 'Super Admin'
+                      : isAdmin
+                        ? 'Administrator'
+                        : 'Community Member'}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#F8FAF8] px-2.5 py-0.5 text-xs text-[#6B7280]">
                     <Calendar className="h-3 w-3" aria-hidden="true" />

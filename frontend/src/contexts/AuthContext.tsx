@@ -157,8 +157,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signInWithGoogle = useCallback((redirectPath = '/my-reports') => {
+    const baseUrl = getApiBaseUrl();
+    if (!baseUrl) {
+      setAuthError(
+        'Frontend API URL (VITE_API_URL) is not configured. Google sign-in cannot start.'
+      );
+      return;
+    }
     const safeNext = redirectPath.startsWith('/') ? redirectPath : '/my-reports';
-    window.location.href = `${getApiBaseUrl()}/auth/google?next=${encodeURIComponent(safeNext)}`;
+    window.location.href = `${baseUrl}/auth/google?next=${encodeURIComponent(safeNext)}`;
   }, []);
 
   const completeOAuthToken = useCallback(async (token: string) => {

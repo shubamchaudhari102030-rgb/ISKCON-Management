@@ -85,6 +85,12 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => mockAuthValue,
 }));
 
+vi.mock('@/services/notificationService', () => ({
+  fetchMyNotifications: vi.fn().mockResolvedValue({ notifications: [], unreadCount: 0 }),
+  markNotificationAsRead: vi.fn(),
+  markAllNotificationsAsRead: vi.fn(),
+}));
+
 describe('Frontend UI Copy, RBAC & Route Guard Tests', () => {
   it('renders Home page with exact required headings, CTAs, features, and steps', () => {
     render(

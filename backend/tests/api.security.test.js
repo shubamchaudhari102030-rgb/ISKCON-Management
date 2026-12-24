@@ -86,9 +86,26 @@ describe('ISKCON VOICE MERN Complete RBAC, API & Security Integration Tests', ()
   });
 
   it('serves health endpoint and seeds exact 14 official departments in order', async () => {
+    const root = await request(app).get('/');
+    expect(root.status).toBe(200);
+    expect(root.body.health).toBe('/api/health');
+
     const health = await request(app).get('/api/health');
     expect(health.status).toBe(200);
     expect(health.body.status).toBe('ok');
+    expect(health.body.database).toBe('connected');
+
+    const corsAllowed = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://localhost:5173');
+    expect(corsAllowed.headers['access-control-allow-origin']).toBe(
+      'http://localhost:5173'
+    );
+
+    const corsBlocked = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://untrusted-site.example');
+    expect(corsBlocked.headers['access-control-allow-origin']).toBeUndefined();
 
     const depts = await Department.find().sort({ displayOrder: 1, name: 1 });
     expect(depts).toHaveLength(14);
@@ -636,6 +653,43 @@ describe('ISKCON VOICE MERN Complete RBAC, API & Security Integration Tests', ()
 
     const allLogs = await ActivityLog.find();
     expect(allLogs.length).toBeGreaterThan(5);
+
+    // Notifications generated automatically for User A (report, suggestion, announcement)
+    const notifA = await request(app)
+      .get('/api/notifications')
+      .set('Authorization', `Bearer ${userAToken}`);
+    expect(notifA.status).toBe(200);
+    expect(notifA.body.notifications.length).toBeGreaterThanOrEqual(3);
+    expect(notifA.body.unreadCount).toBeGreaterThanOrEqual(3);
+    const sampleNotifId = notifA.body.notifications[0].id;
+
+    // Never leak internal remarks inside notification text
+    const serializedNotifs = JSON.stringify(notifA.body.notifications);
+    expect(serializedNotifs).not.toContain('Vendor invoice');
+    expect(serializedNotifs).not.toContain('Vendor quote');
+
+    // User B cannot mark User A's notification read (IDOR protection)
+    const crossRead = await request(app)
+      .patch(`/api/notifications/${sampleNotifId}/read`)
+      .set('Authorization', `Bearer ${userBToken}`);
+    expect(crossRead.status).toBe(404);
+
+    // User A marks one read, then marks all read
+    const readOne = await request(app)
+      .patch(`/api/notifications/${sampleNotifId}/read`)
+      .set('Authorization', `Bearer ${userAToken}`);
+    expect(readOne.status).toBe(200);
+    expect(readOne.body.notification.isRead).toBe(true);
+
+    const readAll = await request(app)
+      .patch('/api/notifications/read-all')
+      .set('Authorization', `Bearer ${userAToken}`);
+    expect(readAll.status).toBe(200);
+
+    const afterReadAll = await request(app)
+      .get('/api/notifications')
+      .set('Authorization', `Bearer ${userAToken}`);
+    expect(afterReadAll.body.unreadCount).toBe(0);
   });
 
   it('migrates legacy old-list reports to official 14 departments and preserves admin-created departments', async () => {

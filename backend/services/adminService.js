@@ -16,6 +16,7 @@ import {
   recordActivityLog,
   recordActivityLogs,
 } from './activityLogService.js';
+import { createUserNotification } from './notificationService.js';
 
 function getIsoWeekKey(date) {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -606,6 +607,31 @@ export async function updateReportWithAudit(reportObjectId, adminUser, updates) 
 
   await report.save();
   await recordActivityLogs(auditEntries);
+
+  const statusChangedEntry = auditEntries.find(
+    (e) => e.action === 'Status Changed' || e.action === 'Report Reopened' || e.action === 'Report Archived' || e.action === 'Report Restored'
+  );
+  const remarksChangedEntry = auditEntries.find(
+    (e) => e.action === 'User-Visible Response Updated'
+  );
+
+  if (statusChangedEntry) {
+    await createUserNotification({
+      userId: report.user,
+      type: 'report_status',
+      title: `Report ${report.reportId} updated to ${report.status}`,
+      message: `Your report "${report.title}" status changed from ${statusChangedEntry.oldValue || 'previous status'} to ${report.status}.`,
+      link: `/reports/${report._id}`,
+    });
+  } else if (remarksChangedEntry && report.adminRemarks) {
+    await createUserNotification({
+      userId: report.user,
+      type: 'report_remark',
+      title: `New response on ${report.reportId}`,
+      message: report.adminRemarks.slice(0, 180),
+      link: `/reports/${report._id}`,
+    });
+  }
 
   const refreshed = await Report.findById(report._id)
     .populate('department', 'name isActive')

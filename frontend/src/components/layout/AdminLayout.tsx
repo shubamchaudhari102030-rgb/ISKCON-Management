@@ -16,6 +16,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { NotificationBell } from '@/components/common/NotificationBell';
 import { useAuth } from '@/contexts/AuthContext';
 import type { AdminPermissionKey } from '@/types/api';
 import { getInitials } from '@/utils/format';
@@ -250,7 +251,10 @@ export function AdminLayout({
                   ) : null}
                 </div>
               </div>
-              {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+              <div className="flex items-center gap-2">
+                {actions}
+                <NotificationBell />
+              </div>
             </div>
           </header>
 

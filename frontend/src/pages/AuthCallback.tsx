@@ -22,6 +22,13 @@ export function AuthCallback() {
 
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       const token = hashParams.get('token');
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}`
+        );
+      }
       if (!token) {
         if (active) setError('Missing authentication token from OAuth callback.');
         return;

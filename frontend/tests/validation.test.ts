@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { normalizeApiBaseUrl } from '@/lib/apiClient';
 import { formatAppError } from '@/utils/errors';
 import { sanitizeCsvCell, sanitizeFileName } from '@/utils/format';
 import {
@@ -136,6 +137,21 @@ describe('Frontend Validation Schemas & Security Helpers', () => {
     expect(sanitizeFileName('../../etc/passwd.jpg')).toBe('.._.._etc_passwd.jpg');
     expect(formatAppError(new Error('Invalid credentials'))).toBe(
       'Invalid credentials'
+    );
+  });
+
+  it('normalizes API base URLs with trailing slashes or missing /api', () => {
+    expect(normalizeApiBaseUrl('https://iskcon-api.onrender.com')).toBe(
+      'https://iskcon-api.onrender.com/api'
+    );
+    expect(normalizeApiBaseUrl('https://iskcon-api.onrender.com/')).toBe(
+      'https://iskcon-api.onrender.com/api'
+    );
+    expect(normalizeApiBaseUrl('https://iskcon-api.onrender.com/api/')).toBe(
+      'https://iskcon-api.onrender.com/api'
+    );
+    expect(normalizeApiBaseUrl('  http://localhost:5000/api///  ')).toBe(
+      'http://localhost:5000/api'
     );
   });
 });

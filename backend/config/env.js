@@ -1,16 +1,38 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
-dotenv.config();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const isTest = process.env.NODE_ENV === 'test';
+
+function normalizeOrigin(value) {
+  return value.trim().replace(/\/+$/, '');
+}
+
+const configuredOrigins = [
+  ...(process.env.CLIENT_URL || 'http://localhost:5173').split(','),
+  ...(process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',') : []),
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(new Set(configuredOrigins));
+const primaryClientUrl = allowedOrigins[0] || 'http://localhost:5173';
+const port = Number(process.env.PORT) || 5000;
+const backendUrl = normalizeOrigin(
+  process.env.BACKEND_URL || `http://localhost:${port}`
+);
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction: process.env.NODE_ENV === 'production',
   isTest,
-  port: Number(process.env.PORT) || 5000,
-  clientUrl: (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, ''),
-  backendUrl: (process.env.BACKEND_URL || `http://localhost:${Number(process.env.PORT) || 5000}`).replace(/\/$/, ''),
+  port,
+  clientUrl: primaryClientUrl,
+  allowedOrigins,
+  backendUrl,
   mongodbUri: process.env.MONGODB_URI || '',
   jwtSecret:
     process.env.JWT_SECRET ||
@@ -31,8 +53,7 @@ export const env = {
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
   googleCallbackUrl:
-    process.env.GOOGLE_CALLBACK_URL ||
-    `${(process.env.BACKEND_URL || `http://localhost:${Number(process.env.PORT) || 5000}`).replace(/\/$/, '')}/api/auth/google/callback`,
+    process.env.GOOGLE_CALLBACK_URL || `${backendUrl}/api/auth/google/callback`,
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
@@ -57,6 +78,11 @@ export function validateProductionEnv() {
     }
     if (!env.attachmentTokenSecret || env.attachmentTokenSecret.length < 32) {
       throw new Error('ATTACHMENT_TOKEN_SECRET must be at least 32 characters in production.');
+    }
+    if (env.clientUrl === 'http://localhost:5173') {
+      console.warn(
+        '[ISKCON VOICE Backend] WARNING: CLIENT_URL is unset and falling back to http://localhost:5173 in production. Set CLIENT_URL to your deployed frontend origin so CORS allows browser requests.'
+      );
     }
   }
 }

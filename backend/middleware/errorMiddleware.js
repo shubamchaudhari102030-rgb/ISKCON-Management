@@ -60,6 +60,23 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
+  const dbUnavailableNames = new Set([
+    'MongoServerSelectionError',
+    'MongooseServerSelectionError',
+    'MongoNetworkError',
+    'MongoNetworkTimeoutError',
+    'MongoNotConnectedError',
+  ]);
+  if (dbUnavailableNames.has(err?.name)) {
+    if (!env.isTest) {
+      console.error('Database availability error:', err?.name);
+    }
+    return res.status(503).json({
+      error: 'Database service is temporarily unavailable. Please try again shortly.',
+      code: 'DATABASE_UNAVAILABLE',
+    });
+  }
+
   if (!env.isTest) {
     console.error('Unhandled backend error:', err?.message || err);
   }

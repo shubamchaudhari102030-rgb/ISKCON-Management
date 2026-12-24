@@ -345,15 +345,9 @@ export function Login() {
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#1F2937]">Password</label>
-                  <Link
-                    to="/forgot-password"
-                    className="text-xs font-medium text-[#52796F] hover:text-[#1B4332] hover:underline"
-                  >
-                    Forgot Password?
-                  </Link>
-                </div>
+                <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]">
+                  Password
+                </label>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#6B7280]" />
                   <input
